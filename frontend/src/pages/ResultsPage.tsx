@@ -6,19 +6,27 @@ import { QuestionsPanel } from "../features/client-questions/QuestionsPanel";
 import { ChecklistPanel } from "../features/deliverables/ChecklistPanel";
 import { ResultsPanel } from "../features/results/ResultsPanel";
 import { ScopeIntegrityWorkspace } from "../features/scope-integrity/ScopeIntegrityWorkspace";
-import type { AnalysisResult } from "../types/analysis";
+import type { AnalysisResult, ResultSourceMode } from "../types/analysis";
 
 type Tab = "analysis" | "brief" | "questions";
 
 type Props = {
   originalRequest: string;
   result: AnalysisResult;
+  sourceMode?: ResultSourceMode | null;
   runId: number;
   onBackToRequest: () => void;
   onStartOver: () => void;
 };
 
-export function ResultsPage({ originalRequest, result, runId, onBackToRequest, onStartOver }: Props) {
+export function ResultsPage({
+  originalRequest,
+  result,
+  sourceMode,
+  runId,
+  onBackToRequest,
+  onStartOver,
+}: Props) {
   const [activeTab, setActiveTab] = useState<Tab>("analysis");
   const questionsText = result.questions.map((q, i) => `${i + 1}. ${q.text}`).join("\n");
 
@@ -29,9 +37,24 @@ export function ResultsPage({ originalRequest, result, runId, onBackToRequest, o
     >
       <div className="flex flex-col gap-4 border-b border-white/15 pb-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 id="results-heading" className="text-2xl font-bold text-slate-50 sm:text-3xl">
-            Review results
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 id="results-heading" className="text-2xl font-bold text-slate-50 sm:text-3xl">
+              Review results
+            </h1>
+            {sourceMode && (
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  sourceMode === "backend_ai"
+                    ? "border-emerald-400/40 bg-emerald-500/20 text-emerald-100"
+                    : "border-white/25 bg-white/10 text-slate-200"
+                }`}
+              >
+                {sourceMode === "backend_ai"
+                  ? "Powered by Backend Gemini AI"
+                  : "Demo Mode (Rule-Based)"}
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-slate-200">
             Draft for human review. Confirm each item with the client before development starts.
           </p>

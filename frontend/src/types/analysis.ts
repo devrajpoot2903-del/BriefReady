@@ -1,4 +1,8 @@
 // Defines frontend types that mirror the backend analysis contract, plus the shared request length limit.
+import type { ProjectType } from "../config/templates";
+
+export type { ProjectType };
+
 export const MAX_REQUEST_CHARS = 10_000;
 export const MAX_INPUT_CHARS = 3_000;
 
@@ -42,7 +46,12 @@ export type Question = {
   linked_item_ids: string[];
 };
 
+export type AnalysisMode = "backend" | "demo";
+export type ResultSourceMode = "backend_ai" | "demo_mode";
+
 export type AnalysisResult = {
+  projectType?: ProjectType;
+  sourceMode?: ResultSourceMode;
   confirmed: ConfirmedItem[];
   unclear: UnclearItem[];
   missing: MissingItem[];

@@ -1,7 +1,9 @@
 // Tests normalize, verifyQuote, rejection of unverified quotes, and the 8-field acceptance test.
 import { describe, expect, it } from "vitest";
 
+import { analyzeLocally } from "../services/analyzer";
 import {
+  calculateReadinessScore,
   enforceEvidenceVerification,
   extractAndVerifyLocal,
   normalize,
@@ -71,5 +73,39 @@ describe("acceptance test", () => {
     for (const item of result.confirmed) {
       expect(verifyQuote(item.evidence_quote, sampleC)).toBe(true);
     }
+  });
+});
+
+describe("V1.1 readiness score and project templates", () => {
+  it("calculates clamped readiness score and status label", () => {
+    const empty = extractAndVerifyLocal("Build a modern website quickly, budget limited");
+    const readiness = calculateReadinessScore(empty);
+    expect(readiness.score).toBe(5);
+    expect(readiness.label).toBe("Not Ready");
+    expect(readiness.tone).toBe("red");
+  });
+
+  it("customizes missing questions for website, app, and design while preserving counts", () => {
+    const vague = "Build a modern website quickly, budget limited";
+
+    const web = analyzeLocally(vague, "website");
+    expect(web.confirmed).toHaveLength(0);
+    expect(web.unclear).toHaveLength(3);
+    expect(web.missing).toHaveLength(8);
+    expect(web.questions.map((q) => q.text)).toContain(
+      "Preferred stack? WordPress, React, Shopify or other?",
+    );
+
+    const app = analyzeLocally(vague, "app");
+    expect(app.missing).toHaveLength(8);
+    expect(app.questions.map((q) => q.text)).toContain(
+      "iOS, Android or both? Native or Flutter/React Native?",
+    );
+
+    const design = analyzeLocally(vague, "design");
+    expect(design.missing).toHaveLength(8);
+    expect(design.questions.map((q) => q.text)).toContain(
+      "Delivery format? Figma file, prototype, design system?",
+    );
   });
 });

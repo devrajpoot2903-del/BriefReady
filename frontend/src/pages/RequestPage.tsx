@@ -3,31 +3,38 @@ import { useEffect, useState } from "react";
 
 import { HealthStatus } from "../components/HealthStatus";
 import { RequestForm } from "../features/request-analysis/RequestForm";
+import type { ProjectType } from "../types/analysis";
 
 const LOADING_STEPS = ["Extracting...", "Verifying quotes...", "Generating brief..."];
 
 type Props = {
   requestText: string;
+  projectType: ProjectType;
   status: "idle" | "loading" | "success" | "cancelled" | "error";
   errorMessage: string;
   hasResult: boolean;
   onChange: (value: string) => void;
+  onProjectTypeChange: (value: ProjectType) => void;
   onSubmit: () => void;
   onCancel: () => void;
   onClear: () => void;
   onViewResults: () => void;
+  onSwitchToDemo?: () => void;
 };
 
 export function RequestPage({
   requestText,
+  projectType,
   status,
   errorMessage,
   hasResult,
   onChange,
+  onProjectTypeChange,
   onSubmit,
   onCancel,
   onClear,
   onViewResults,
+  onSwitchToDemo,
 }: Props) {
   const [stepIndex, setStepIndex] = useState(0);
 
@@ -86,8 +93,10 @@ export function RequestPage({
 
         <RequestForm
           value={requestText}
+          projectType={projectType}
           disabled={status === "loading"}
           onChange={onChange}
+          onProjectTypeChange={onProjectTypeChange}
           onSubmit={onSubmit}
           onCancel={onCancel}
           onClear={onClear}
@@ -98,9 +107,18 @@ export function RequestPage({
           {status === "cancelled" && "Analysis cancelled. Your request text is still here."}
         </p>
         {status === "error" && (
-          <p role="alert" className="rounded-md border border-red-400/40 bg-red-950/70 p-3 text-red-100 backdrop-blur-md">
-            {errorMessage}
-          </p>
+          <div role="alert" className="space-y-2 rounded-md border border-red-400/40 bg-red-950/70 p-3 text-red-100 backdrop-blur-md">
+            <p>{errorMessage}</p>
+            {onSwitchToDemo && (
+              <button
+                type="button"
+                onClick={onSwitchToDemo}
+                className="rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-slate-50 hover:bg-white/20"
+              >
+                Switch to Demo Mode
+              </button>
+            )}
+          </div>
         )}
       </section>
     </div>

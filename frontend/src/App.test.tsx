@@ -168,4 +168,54 @@ describe("request analysis", () => {
     expect(await screen.findByText("Analysis cancelled. Your request text is still here.")).toBeInTheDocument();
     expect(screen.getByLabelText("Client request")).toHaveValue(REQUEST);
   });
+
+  it("calculates readiness score 5 (Red) for vague input with 0 Confirmed, 3 Unclear, 8 Missing", async () => {
+    const vagueResult: AnalysisResult = {
+      confirmed: [],
+      unclear: [
+        { id: "U1", field: "design_style", original_phrase: "modern", explanation: "Subjective", evidence_quote: "modern" },
+        { id: "U2", field: "timeline", original_phrase: "quickly", explanation: "No date", evidence_quote: "quickly" },
+        { id: "U3", field: "budget", original_phrase: "limited", explanation: "No amount", evidence_quote: "limited" },
+      ],
+      missing: [
+        { id: "M1", field: "project_overview", label: "Project overview", status: "not_stated" },
+        { id: "M2", field: "pages", label: "Pages", status: "not_stated" },
+        { id: "M3", field: "features", label: "Features", status: "not_stated" },
+        { id: "M4", field: "content", label: "Content", status: "not_stated" },
+        { id: "M5", field: "tech", label: "Tech", status: "not_stated" },
+        { id: "M6", field: "constraints", label: "Constraints", status: "not_stated" },
+        { id: "M7", field: "budget", label: "Budget", status: "not_stated" },
+        { id: "M8", field: "timeline", label: "Timeline", status: "not_stated" },
+      ],
+      brief: [],
+      checklist: [],
+      questions: [],
+      warnings: [],
+    };
+    stubApi(() => ({ ok: true, status: 200, json: async () => vagueResult }));
+
+    render(<App />);
+    typeRequest("Build a modern website quickly, budget limited");
+    fireEvent.click(screen.getByRole("button", { name: "Analyze Request" }));
+
+    expect(await screen.findByTestId("readiness-score-value")).toHaveTextContent("5");
+    expect(screen.getByText("Not Ready - Don't Start")).toBeInTheDocument();
+    expect(screen.getByText("0 Confirmed | 3 Unclear (-5 each) | 8 Missing (-10 each)")).toBeInTheDocument();
+  });
+
+  it("supports Demo Mode without calling the backend analyze endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(healthOk);
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Toggle analysis mode" }));
+    expect(screen.getByRole("button", { name: "Toggle analysis mode" })).toHaveTextContent("Demo Mode");
+
+    typeRequest("Build a modern website quickly, budget limited");
+    fireEvent.click(screen.getByRole("button", { name: "Analyze Request" }));
+
+    expect(await screen.findByText("Demo Mode (Rule-Based)")).toBeInTheDocument();
+    expect(screen.getByTestId("readiness-score-value")).toHaveTextContent("5");
+    expect(fetchMock).toHaveBeenCalledTimes(1); // Only /health was called
+  });
 });

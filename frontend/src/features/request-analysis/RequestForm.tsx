@@ -1,4 +1,5 @@
-// Provides the request input with sample presets, char/word counts, privacy notice, and submit/clear controls.
+// Provides the request input with project-type selector, sample presets, counts, and submit/clear controls.
+import type { ProjectType } from "../../types/analysis";
 import { MAX_INPUT_CHARS } from "../../types/analysis";
 
 const SAMPLES = [
@@ -18,14 +19,25 @@ const SAMPLES = [
 
 type Props = {
   value: string;
+  projectType: ProjectType;
   disabled: boolean;
   onChange: (value: string) => void;
+  onProjectTypeChange: (value: ProjectType) => void;
   onSubmit: () => void;
   onCancel: () => void;
   onClear: () => void;
 };
 
-export function RequestForm({ value, disabled, onChange, onSubmit, onCancel, onClear }: Props) {
+export function RequestForm({
+  value,
+  projectType,
+  disabled,
+  onChange,
+  onProjectTypeChange,
+  onSubmit,
+  onCancel,
+  onClear,
+}: Props) {
   const canSubmit = !disabled && value.trim().length > 0;
   const trimmed = value.trim();
   const wordCount = trimmed ? trimmed.split(/\s+/).length : 0;
@@ -38,19 +50,38 @@ export function RequestForm({ value, disabled, onChange, onSubmit, onCancel, onC
         if (canSubmit) onSubmit();
       }}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-slate-200">Samples:</span>
-        {SAMPLES.map((sample) => (
-          <button
-            key={sample.label}
-            type="button"
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-slate-200">Samples:</span>
+          {SAMPLES.map((sample) => (
+            <button
+              key={sample.label}
+              type="button"
+              disabled={disabled}
+              onClick={() => onChange(sample.text)}
+              className="min-h-9 rounded-lg border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-slate-100 transition-colors duration-200 hover:bg-white/20 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-100"
+            >
+              {sample.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label htmlFor="project-type-select" className="text-sm font-medium text-slate-200">
+            Project type
+          </label>
+          <select
+            id="project-type-select"
+            value={projectType}
             disabled={disabled}
-            onClick={() => onChange(sample.text)}
-            className="min-h-9 rounded-lg border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-slate-100 transition-colors duration-200 hover:bg-white/20 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-100"
+            onChange={(event) => onProjectTypeChange(event.target.value as ProjectType)}
+            className="min-h-9 rounded-lg border border-white/20 bg-slate-950/60 px-3 py-1 text-sm text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-100 disabled:opacity-50"
           >
-            {sample.label}
-          </button>
-        ))}
+            <option value="website">Website Development</option>
+            <option value="app">App Development</option>
+            <option value="design">UI/UX Design</option>
+          </select>
+        </div>
       </div>
 
       <div>

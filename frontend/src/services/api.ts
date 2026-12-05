@@ -1,6 +1,12 @@
 // Calls the BriefReady backend health and analysis endpoints using the public API base URL.
-import type { AnalysisResult } from "../types/analysis";
+import type {
+  AnalysisMode,
+  AnalysisResult,
+  ProjectType,
+  ResultSourceMode,
+} from "../types/analysis";
 import { enforceEvidenceVerification } from "../utils/evidence";
+import { analyzeLocally, applyProjectTemplate } from "./analyzer";
 
 export type HealthResponse = {
   status: "ok";
@@ -48,6 +54,26 @@ export async function analyzeRequest(requestText: string, signal?: AbortSignal):
 
   const data = (await response.json()) as AnalysisResult;
   return enforceEvidenceVerification(data, requestText);
+}
+
+export async function analyzeWithMode(
+  requestText: string,
+  mode: AnalysisMode,
+  projectType: ProjectType,
+  signal?: AbortSignal,
+): Promise<{ result: AnalysisResult; sourceMode: ResultSourceMode }> {
+  if (mode === "demo") {
+    return {
+      result: analyzeLocally(requestText, projectType),
+      sourceMode: "demo_mode",
+    };
+  }
+
+  const backendResult = await analyzeRequest(requestText, signal);
+  return {
+    result: applyProjectTemplate(backendResult, projectType),
+    sourceMode: "backend_ai",
+  };
 }
 
 async function readErrorMessage(response: Response): Promise<string> {

@@ -1,11 +1,20 @@
 // Coordinates the two-page BriefReady workflow: Request input page and Results review page.
 import { useEffect, useRef, useState } from "react";
 
+import { ComparisonTable } from "./components/ComparisonTable";
+import { Footer } from "./components/Footer";
+import { Hero } from "./components/Hero";
+import { HowItWorks } from "./components/HowItWorks";
 import { ScopeChangeRadar } from "./features/scope-change/ScopeChangeRadar";
 import { RequestPage } from "./pages/RequestPage";
 import { ResultsPage } from "./pages/ResultsPage";
-import { analyzeRequest } from "./services/api";
-import type { AnalysisResult } from "./types/analysis";
+import { analyzeWithMode } from "./services/api";
+import type {
+  AnalysisMode,
+  AnalysisResult,
+  ProjectType,
+  ResultSourceMode,
+} from "./types/analysis";
 
 type Status = "idle" | "loading" | "success" | "cancelled" | "error";
 type Page = "request" | "results";
@@ -13,6 +22,9 @@ type Page = "request" | "results";
 export default function App() {
   const [page, setPage] = useState<Page>("request");
   const [requestText, setRequestText] = useState("");
+  const [projectType, setProjectType] = useState<ProjectType>("website");
+  const [analysisMode, setAnalysisMode] = useState<AnalysisMode>("backend");
+  const [resultSourceMode, setResultSourceMode] = useState<ResultSourceMode | null>(null);
   const [lastAnalyzedRequest, setLastAnalyzedRequest] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -31,10 +43,18 @@ export default function App() {
 
     setStatus("loading");
     setResult(null);
+    setResultSourceMode(null);
     setErrorMessage("");
 
     try {
-      setResult(await analyzeRequest(requestText, controller.signal));
+      const { result: analyzed, sourceMode } = await analyzeWithMode(
+        requestText,
+        analysisMode,
+        projectType,
+        controller.signal,
+      );
+      setResult(analyzed);
+      setResultSourceMode(sourceMode);
       setLastAnalyzedRequest(requestText);
       setRunId((id) => id + 1);
       setStatus("success");
@@ -65,6 +85,7 @@ export default function App() {
     setRequestText("");
     setLastAnalyzedRequest("");
     setResult(null);
+    setResultSourceMode(null);
     setErrorMessage("");
     setStatus("idle");
     setPage("request");
@@ -85,7 +106,21 @@ export default function App() {
             <span aria-hidden="true" className="h-3 w-3 rounded-full bg-slate-200" />
             <p className="text-lg font-bold tracking-tight text-slate-50">BriefReady</p>
           </div>
-          <nav aria-label="Primary" className="flex items-center gap-2">
+          <nav aria-label="Primary" className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setAnalysisMode((mode) => (mode === "backend" ? "demo" : "backend"))
+              }
+              aria-label="Toggle analysis mode"
+              className={`min-h-10 rounded-md border px-3 py-1.5 text-xs font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-100 ${
+                analysisMode === "backend"
+                  ? "border-emerald-400/40 bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30"
+                  : "border-white/25 bg-white/10 text-slate-200 hover:bg-white/20"
+              }`}
+            >
+              {analysisMode === "backend" ? "Backend Gemini AI" : "Demo Mode"}
+            </button>
             <button
               type="button"
               onClick={() => setPage("request")}
@@ -116,32 +151,45 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        {page === "results" && result ? (
-          <ResultsPage
-            originalRequest={lastAnalyzedRequest}
-            result={result}
-            runId={runId}
-            onBackToRequest={() => setPage("request")}
-            onStartOver={handleClear}
-          />
-        ) : (
-          <>
-            <RequestPage
-              requestText={requestText}
-              status={status}
-              errorMessage={errorMessage}
-              hasResult={result !== null}
-              onChange={setRequestText}
-              onSubmit={handleAnalyze}
-              onCancel={handleCancel}
-              onClear={handleClear}
-              onViewResults={() => setPage("results")}
+      <main id="main" className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-12">
+        <Hero onStartDemo={() => setPage("request")} />
+
+        <div id="demo">
+          {page === "results" && result ? (
+            <ResultsPage
+              originalRequest={lastAnalyzedRequest}
+              result={result}
+              sourceMode={resultSourceMode}
+              runId={runId}
+              onBackToRequest={() => setPage("request")}
+              onStartOver={handleClear}
             />
-            <ScopeChangeRadar />
-          </>
-        )}
+          ) : (
+            <>
+              <RequestPage
+                requestText={requestText}
+                projectType={projectType}
+                status={status}
+                errorMessage={errorMessage}
+                hasResult={result !== null}
+                onChange={setRequestText}
+                onProjectTypeChange={setProjectType}
+                onSubmit={handleAnalyze}
+                onCancel={handleCancel}
+                onClear={handleClear}
+                onViewResults={() => setPage("results")}
+                onSwitchToDemo={() => setAnalysisMode("demo")}
+              />
+              <ScopeChangeRadar />
+            </>
+          )}
+        </div>
+
+        <HowItWorks />
+        <ComparisonTable />
       </main>
+
+      <Footer />
     </div>
   );
 }

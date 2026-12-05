@@ -1,6 +1,7 @@
-// Displays evidence highlighting and Confirmed, Unclear, and Missing cards with strict text labels.
+// Displays readiness score, evidence highlighting, and Confirmed, Unclear, and Missing cards.
 import type { AnalysisResult } from "../../types/analysis";
 import { buildHighlightedSegments } from "../../utils/evidence";
+import { ReadinessScore } from "./ReadinessScore";
 
 type Props = {
   originalRequest?: string;
@@ -17,6 +18,11 @@ export function ResultsPanel({ originalRequest = "", result }: Props) {
 
   return (
     <div className="space-y-8">
+      <ReadinessScore
+        confirmedCount={result.confirmed.length}
+        unclearCount={result.unclear.length}
+        missingCount={result.missing.length}
+      />
       {originalRequest && (
         <section
           aria-labelledby="evidence-highlight-heading"
