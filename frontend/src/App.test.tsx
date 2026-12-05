@@ -128,4 +128,30 @@ describe("request analysis", () => {
     expect(screen.getByLabelText("Client request")).toHaveValue("");
     expect(screen.queryByRole("heading", { name: "Confirmed (1)" })).not.toBeInTheDocument();
   });
+
+  it("cancels an in-flight request and keeps the request text", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url.endsWith("/health")) {
+          return Promise.resolve(healthOk);
+        }
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("Aborted", "AbortError"));
+          });
+        });
+      }),
+    );
+
+    render(<App />);
+    typeRequest(REQUEST);
+    fireEvent.click(screen.getByRole("button", { name: "Analyse request" }));
+
+    const cancelButton = screen.getByRole("button", { name: "Cancel" });
+    fireEvent.click(cancelButton);
+
+    expect(await screen.findByText("Analysis cancelled. Your request text is still here.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Client request")).toHaveValue(REQUEST);
+  });
 });

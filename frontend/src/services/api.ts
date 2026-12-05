@@ -24,7 +24,7 @@ export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse>
   return data as HealthResponse;
 }
 
-export async function analyzeRequest(requestText: string): Promise<AnalysisResult> {
+export async function analyzeRequest(requestText: string, signal?: AbortSignal): Promise<AnalysisResult> {
   let response: Response;
 
   try {
@@ -32,8 +32,12 @@ export async function analyzeRequest(requestText: string): Promise<AnalysisResul
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ request_text: requestText }),
+      signal,
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+      throw new DOMException("Analysis request was cancelled.", "AbortError");
+    }
     throw new Error("Could not reach the BriefReady server. Check that the backend is running.");
   }
 

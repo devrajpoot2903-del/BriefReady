@@ -1,5 +1,5 @@
 // Coordinates the BriefReady workflow: backend status, request submission, and review of analysis results.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { HealthStatus } from "./components/HealthStatus";
 import { BriefEditor, buildBriefText } from "./features/brief-editor/BriefEditor";
@@ -10,7 +10,7 @@ import { ResultsPanel } from "./features/results/ResultsPanel";
 import { analyzeRequest } from "./services/api";
 import type { AnalysisResult } from "./types/analysis";
 
-type Status = "idle" | "loading" | "success" | "error";
+type Status = "idle" | "loading" | "success" | "cancelled" | "error";
 
 export default function App() {
   const [requestText, setRequestText] = useState("");
@@ -18,23 +18,48 @@ export default function App() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [runId, setRunId] = useState(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => abortControllerRef.current?.abort();
+  }, []);
 
   async function handleAnalyze() {
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setStatus("loading");
     setResult(null);
     setErrorMessage("");
 
     try {
-      setResult(await analyzeRequest(requestText));
+      setResult(await analyzeRequest(requestText, controller.signal));
       setRunId((id) => id + 1);
       setStatus("success");
     } catch (error) {
+      if (controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+        setStatus("cancelled");
+        return;
+      }
       setErrorMessage(error instanceof Error ? error.message : "Analysis failed. Please try again.");
       setStatus("error");
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
   }
 
+  function handleCancel() {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setStatus("cancelled");
+  }
+
   function handleClear() {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setRequestText("");
     setResult(null);
     setErrorMessage("");
@@ -84,11 +109,13 @@ export default function App() {
             disabled={status === "loading"}
             onChange={setRequestText}
             onSubmit={handleAnalyze}
+            onCancel={handleCancel}
             onClear={handleClear}
           />
           <p role="status" className="text-slate-700">
             {status === "loading" && "Analysing the request. This can take a few seconds."}
             {status === "success" && "Analysis complete. Review and edit the results before using them."}
+            {status === "cancelled" && "Analysis cancelled. Your request text is still here."}
           </p>
           {status === "error" && (
             <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-red-900">

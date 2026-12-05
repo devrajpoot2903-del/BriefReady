@@ -6,10 +6,11 @@ type Props = {
   disabled: boolean;
   onChange: (value: string) => void;
   onSubmit: () => void;
+  onCancel: () => void;
   onClear: () => void;
 };
 
-export function RequestForm({ value, disabled, onChange, onSubmit, onClear }: Props) {
+export function RequestForm({ value, disabled, onChange, onSubmit, onCancel, onClear }: Props) {
   const canSubmit = !disabled && value.trim().length > 0;
   const remaining = MAX_REQUEST_CHARS - value.length;
 
@@ -53,6 +54,15 @@ export function RequestForm({ value, disabled, onChange, onSubmit, onClear }: Pr
         >
           {disabled ? "Analysing…" : "Analyse request"}
         </button>
+        {disabled && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-md border border-slate-400 bg-white px-4 py-2 font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            Cancel
+          </button>
+        )}
         <button
           type="button"
           onClick={onClear}
