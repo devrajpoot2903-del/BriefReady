@@ -65,8 +65,13 @@ JSON files cannot contain comments, so their responsibilities are documented her
 ## Project rules
 
 - Keep the Gemini API key on the backend only.
-- `GEMINI_MODEL` is configurable via `backend/.env`; override the default if your account requires a different model.
 - Do not commit `.env` files or real credentials.
 - Do not log pasted client requests.
 - Do not display fake analysis results.
 - Follow the rules in `AGENTS.md`.
+
+### Model configuration
+
+`GEMINI_MODEL` selects the Gemini model. The code default is `gemini-2.5-flash`.
+You can set any model your Google account can access, such as `gemini-3.5-flash-lite`.
+A model is verified only after `POST /api/v1/analyze` returns a correct result with it.

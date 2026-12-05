@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     frontend_origin: str = "http://localhost:5173"
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_model: str = "gemini-2.5-flash"
     gemini_timeout_seconds: int = 30
 
 
