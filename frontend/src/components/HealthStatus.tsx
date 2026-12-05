@@ -28,5 +28,5 @@ export function HealthStatus() {
     return () => controller.abort();
   }, []);
 
-  return <p role="status" className="mt-3 text-slate-700">{messages[status]}</p>;
+  return <p role="status" className="mt-3 text-[#d1d5db]">{messages[status]}</p>;
 }

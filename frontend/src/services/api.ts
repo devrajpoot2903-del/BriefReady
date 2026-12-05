@@ -1,5 +1,12 @@
 // Calls the BriefReady backend health and analysis endpoints using the public API base URL.
-import type { AnalysisResult } from "../types/analysis";
+import type {
+  AnalysisMode,
+  AnalysisResult,
+  ProjectType,
+  ResultSourceMode,
+} from "../types/analysis";
+import { enforceEvidenceVerification } from "../utils/evidence";
+import { analyzeLocally, applyProjectTemplate } from "./analyzer";
 
 export type HealthResponse = {
   status: "ok";
@@ -24,7 +31,7 @@ export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse>
   return data as HealthResponse;
 }
 
-export async function analyzeRequest(requestText: string): Promise<AnalysisResult> {
+export async function analyzeRequest(requestText: string, signal?: AbortSignal): Promise<AnalysisResult> {
   let response: Response;
 
   try {
@@ -32,8 +39,12 @@ export async function analyzeRequest(requestText: string): Promise<AnalysisResul
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ request_text: requestText }),
+      signal,
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+      throw new DOMException("Analysis request was cancelled.", "AbortError");
+    }
     throw new Error("Could not reach the BriefReady server. Check that the backend is running.");
   }
 
@@ -41,7 +52,28 @@ export async function analyzeRequest(requestText: string): Promise<AnalysisResul
     throw new Error(await readErrorMessage(response));
   }
 
-  return (await response.json()) as AnalysisResult;
+  const data = (await response.json()) as AnalysisResult;
+  return enforceEvidenceVerification(data, requestText);
+}
+
+export async function analyzeWithMode(
+  requestText: string,
+  mode: AnalysisMode,
+  projectType: ProjectType,
+  signal?: AbortSignal,
+): Promise<{ result: AnalysisResult; sourceMode: ResultSourceMode }> {
+  if (mode === "demo") {
+    return {
+      result: analyzeLocally(requestText, projectType),
+      sourceMode: "demo_mode",
+    };
+  }
+
+  const backendResult = await analyzeRequest(requestText, signal);
+  return {
+    result: applyProjectTemplate(backendResult, projectType),
+    sourceMode: "backend_ai",
+  };
 }
 
 async function readErrorMessage(response: Response): Promise<string> {
