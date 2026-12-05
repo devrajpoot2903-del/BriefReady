@@ -83,7 +83,7 @@ describe("request analysis", () => {
     expect(screen.getByRole("button", { name: "Analyse request" })).toBeDisabled();
   });
 
-  it("shows verified results and a draft brief after analysis", async () => {
+  it("shows verified results on the results page and lets the user return to edit the request", async () => {
     stubApi(() => ({ ok: true, status: 200, json: async () => RESULT }));
 
     render(<App />);
@@ -91,6 +91,7 @@ describe("request analysis", () => {
     fireEvent.click(screen.getByRole("button", { name: "Analyse request" }));
 
     expect(await screen.findByRole("heading", { name: "Confirmed (1)" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Client request")).not.toBeInTheDocument();
     expect(screen.getByText("Build a modern website")).toBeInTheDocument();
     expect(screen.getByText("Not stated")).toBeInTheDocument();
     expect(screen.getByText("What budget range is available?")).toBeInTheDocument();
@@ -98,6 +99,10 @@ describe("request analysis", () => {
     const brief = screen.getByLabelText("Project brief") as HTMLTextAreaElement;
     expect(brief.value).toContain("Project type:");
     expect(brief.value).toContain("Open items (not confirmed):");
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit request" }));
+    expect(screen.getByLabelText("Client request")).toHaveValue(REQUEST);
+    expect(screen.getByRole("button", { name: "View latest results" })).toBeInTheDocument();
   });
 
   it("keeps the request and shows a safe message when analysis fails", async () => {
