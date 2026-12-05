@@ -1,0 +1,7 @@
+/* Loads Tailwind CSS and provides the global styles for the BriefReady interface. */
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
