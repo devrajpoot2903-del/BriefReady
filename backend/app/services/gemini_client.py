@@ -6,6 +6,7 @@ from google import genai
 from google.genai import errors, types
 
 from app.config import Settings
+from app.schemas.model_output import ModelAnalysis
 
 MAX_RETRIES = 1
 RETRY_BACKOFF_SECONDS = 0.5
@@ -28,7 +29,11 @@ def generate_analysis_json(prompt: str, settings: Settings) -> str:
         api_key=settings.gemini_api_key.get_secret_value(),
         http_options=types.HttpOptions(timeout=settings.gemini_timeout_seconds * 1000),
     )
-    config = types.GenerateContentConfig(response_mime_type="application/json", temperature=0)
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_json_schema=ModelAnalysis.model_json_schema(),
+        temperature=0,
+    )
 
     for attempt in range(MAX_RETRIES + 1):
         try:
