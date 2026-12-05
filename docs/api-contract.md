@@ -6,6 +6,7 @@
 |---|---|
 | `GET /health` | Implemented in Milestone 1 |
 | `POST /api/v1/analyze` | Implemented in backend (Milestone 2). Frontend integration completed in Milestone 3. |
+| `POST /api/v1/scope-changes` | Implemented in backend and frontend (Scope Change Radar). |
 
 ## GET /health
 
@@ -112,3 +113,17 @@ Errors use a safe, non-technical message and never include the submitted text, s
 | `429` | `{"detail": "Too many analysis requests. Please wait and try again."}` (with `Retry-After`) | Per-client limit reached |
 | `502` | `{"detail": "The AI response could not be validated. Please try again."}` | Invalid model output |
 | `503` | `{"detail": "AI analysis is not configured on the server."}` / `"The AI service is unavailable. Please try again later."` | Missing key or model unavailable |
+
+### `POST /api/v1/scope-changes`
+
+Compares one original request with one follow-up. Every returned quotation is
+verified against its named source. Findings are candidates for human review,
+not approved requirements.
+
+Request:
+`{"original_request":"...", "follow_up":"..."}`
+
+Response:
+`{"findings":[...], "warnings":[...]}`
+
+Possible finding kinds: `potential_new_request`, `possible_conflict`, `unclear`.

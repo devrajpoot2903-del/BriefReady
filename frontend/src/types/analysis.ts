@@ -1,5 +1,6 @@
 // Defines frontend types that mirror the backend analysis contract, plus the shared request length limit.
 export const MAX_REQUEST_CHARS = 10_000;
+export const MAX_INPUT_CHARS = 3_000;
 
 export type ConfirmedItem = {
   id: string;

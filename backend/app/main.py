@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import router
+from app.api.scope_change_routes import router as scope_change_router
 from app.config import get_settings
 from app.core.safeguards import AccessLog, BodySizeLimit
 
@@ -28,10 +29,14 @@ app.add_middleware(
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
-    return JSONResponse(
-        status_code=422,
-        content={"detail": "Invalid request. request_text must be non-blank and at most 10,000 characters."},
+    detail = (
+        "Invalid request. original_request and follow_up must be non-blank "
+        "and at most 10,000 characters."
+        if request.url.path == "/api/v1/scope-changes"
+        else "Invalid request. request_text must be non-blank and at most 10,000 characters."
     )
+    return JSONResponse(status_code=422, content={"detail": detail})
 
 
 app.include_router(router)
+app.include_router(scope_change_router)
