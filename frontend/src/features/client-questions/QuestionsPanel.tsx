@@ -18,11 +18,11 @@ export function QuestionsPanel({ questions }: Props) {
         <p className="text-slate-700">No clarification questions were generated.</p>
       ) : (
         <>
-          <ol className="list-decimal space-y-3 pl-5">
+          <ol className="list-decimal space-y-3 rounded-lg border border-slate-200 bg-white p-4 pl-8">
             {questions.map((question) => (
-              <li key={question.id}>
-                <p>{question.text}</p>
-                <p className="text-sm text-slate-600">
+              <li key={question.id} className="min-w-0">
+                <p className="break-words">{question.text}</p>
+                <p className="mt-1 text-sm text-slate-600">
                   Priority: {question.priority}. Linked to: {question.linked_item_ids.join(", ")}.
                 </p>
               </li>

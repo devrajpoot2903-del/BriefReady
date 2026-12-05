@@ -47,7 +47,7 @@ export function BriefEditor({ initialText }: Props) {
         rows={12}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        className="min-h-60 w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:min-h-72"
       />
       <CopyButton text={text} label="Copy brief" />
     </section>

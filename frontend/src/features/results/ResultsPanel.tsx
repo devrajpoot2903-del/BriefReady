@@ -26,12 +26,14 @@ export function ResultsPanel({ result }: Props) {
         {result.confirmed.length === 0 ? (
           <p className="text-slate-700">No requirements were confirmed with exact evidence.</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid gap-3 md:grid-cols-2">
             {result.confirmed.map((item) => (
-              <li key={item.id} className="rounded-lg border border-slate-200 bg-white p-4">
-                <p className="font-medium">{item.requirement}</p>
+              <li key={item.id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
+                <p className="break-words font-medium">{item.requirement}</p>
                 <p className="mt-2 text-sm text-slate-600">Source quote from the request:</p>
-                <blockquote className="mt-1 border-l-4 border-slate-300 pl-3">{item.evidence_quote}</blockquote>
+                <blockquote className="mt-1 break-words border-l-4 border-slate-300 pl-3 text-sm sm:text-base">
+                  {item.evidence_quote}
+                </blockquote>
               </li>
             ))}
           </ul>
@@ -45,12 +47,14 @@ export function ResultsPanel({ result }: Props) {
         {result.unclear.length === 0 ? (
           <p className="text-slate-700">No unclear statements were found.</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid gap-3 md:grid-cols-2">
             {result.unclear.map((item) => (
-              <li key={item.id} className="rounded-lg border border-slate-200 bg-white p-4">
-                <p className="font-medium">Unclear wording: "{item.original_phrase}"</p>
-                <p className="mt-1 text-slate-700">{item.explanation}</p>
-                <blockquote className="mt-2 border-l-4 border-slate-300 pl-3">{item.evidence_quote}</blockquote>
+              <li key={item.id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
+                <p className="break-words font-medium">Unclear wording: "{item.original_phrase}"</p>
+                <p className="mt-1 break-words text-slate-700">{item.explanation}</p>
+                <blockquote className="mt-2 break-words border-l-4 border-slate-300 pl-3 text-sm sm:text-base">
+                  {item.evidence_quote}
+                </blockquote>
               </li>
             ))}
           </ul>
@@ -64,10 +68,10 @@ export function ResultsPanel({ result }: Props) {
         {result.missing.length === 0 ? (
           <p className="text-slate-700">No missing fields were found.</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {result.missing.map((item) => (
-              <li key={item.id} className="rounded-lg border border-slate-200 bg-white p-4">
-                <p className="font-medium">{item.label}</p>
+              <li key={item.id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
+                <p className="break-words font-medium">{item.label}</p>
                 <p className="mt-1 text-slate-700">Not stated</p>
               </li>
             ))}

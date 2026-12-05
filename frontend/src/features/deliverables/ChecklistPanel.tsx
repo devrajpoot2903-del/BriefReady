@@ -18,11 +18,11 @@ export function ChecklistPanel({ items }: Props) {
         <p className="text-slate-700">No checklist items yet. Items are created only from confirmed requirements.</p>
       ) : (
         <>
-          <ul className="space-y-2">
+          <ul className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
             {items.map((item) => (
-              <li key={item.id} className="flex gap-2">
-                <span aria-hidden="true">☐</span>
-                <span>{item.text}</span>
+              <li key={item.id} className="flex min-w-0 gap-2">
+                <span aria-hidden="true" className="shrink-0">☐</span>
+                <span className="break-words">{item.text}</span>
               </li>
             ))}
           </ul>

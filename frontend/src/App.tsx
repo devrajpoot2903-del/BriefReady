@@ -76,24 +76,24 @@ export default function App() {
       </a>
 
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-4xl px-4 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <p className="text-lg font-bold">BriefReady</p>
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-4xl space-y-12 px-4 py-12">
+      <main id="main" className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:space-y-12 sm:px-6 sm:py-12">
         <section aria-labelledby="intro-heading">
-          <h1 id="intro-heading" className="text-3xl font-bold sm:text-4xl">
+          <h1 id="intro-heading" className="text-2xl font-bold sm:text-4xl">
             BriefReady
           </h1>
-          <p className="mt-2 text-xl text-slate-700">We Never Guess. We Quote.</p>
-          <p className="mt-4 max-w-2xl text-slate-700">
+          <p className="mt-2 text-lg text-slate-700 sm:text-xl">We Never Guess. We Quote.</p>
+          <p className="mt-4 max-w-2xl text-base text-slate-700">
             Paste a client request to separate confirmed requirements, unclear wording, and missing information.
             Every confirmed or unclear item is linked to the original text.
           </p>
         </section>
 
-        <section aria-labelledby="status-heading" className="rounded-lg border border-slate-200 bg-white p-6">
+        <section aria-labelledby="status-heading" className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
           <h2 id="status-heading" className="text-lg font-semibold">
             Service status
           </h2>
@@ -125,7 +125,7 @@ export default function App() {
         </section>
 
         {result && (
-          <section aria-labelledby="results-heading" className="space-y-10">
+          <section aria-labelledby="results-heading" className="space-y-8 sm:space-y-10">
             <div>
               <h2 id="results-heading" className="text-xl font-semibold">
                 Review results
@@ -135,9 +135,15 @@ export default function App() {
               </p>
             </div>
             <ResultsPanel result={result} />
-            <BriefEditor key={runId} initialText={buildBriefText(result)} />
-            <ChecklistPanel items={result.checklist} />
-            <QuestionsPanel questions={result.questions} />
+            <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
+              <div className="min-w-0">
+                <BriefEditor key={runId} initialText={buildBriefText(result)} />
+              </div>
+              <div className="min-w-0 space-y-8">
+                <ChecklistPanel items={result.checklist} />
+                <QuestionsPanel questions={result.questions} />
+              </div>
+            </div>
           </section>
         )}
       </main>
