@@ -101,6 +101,14 @@ Response `200 OK`:
 6. Item IDs must be unique across `confirmed`, `unclear`, and `missing`.
 7. Milestone 2 will verify every quotation against the original request on the backend.
 
-## Errors (to be finalised in Milestone 2)
+## Errors
 
-Errors will use a safe, non-technical message and will never include the submitted text, secrets, or stack traces.
+Errors use a safe, non-technical message and never include the submitted text, secrets, or stack traces.
+
+| Status | Response | Meaning |
+|---|---|---|
+| `413` | `{"detail": "Request is too large."}` | Body over 64 KiB |
+| `422` | `{"detail": "Invalid request. request_text must be non-blank and at most 10,000 characters."}` | Invalid or blank `request_text` |
+| `429` | `{"detail": "Too many analysis requests. Please wait and try again."}` (with `Retry-After`) | Per-client limit reached |
+| `502` | `{"detail": "The AI response could not be validated. Please try again."}` | Invalid model output |
+| `503` | `{"detail": "AI analysis is not configured on the server."}` / `"The AI service is unavailable. Please try again later."` | Missing key or model unavailable |
