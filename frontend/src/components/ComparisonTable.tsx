@@ -36,24 +36,38 @@ export function ComparisonTable() {
         Why BriefReady
       </h2>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm text-slate-200">
+        <table className="w-full border-separate border-spacing-0 text-left text-sm text-slate-200">
           <thead>
-            <tr className="border-b border-white/15 text-slate-50">
-              <th className="py-2 pr-4 font-semibold">Capability</th>
-              <th className="py-2 pr-4 font-semibold">General AI</th>
-              <th className="py-2 pr-4 font-semibold">Manual</th>
-              <th className="rounded-t-lg bg-[#2563EB] px-3 py-2 font-semibold text-white">BriefReady</th>
+            <tr className="text-slate-50">
+              <th className="border-b border-white/15 py-2.5 pr-4 font-semibold">Capability</th>
+              <th className="border-b border-white/15 py-2.5 pr-4 font-semibold">General AI</th>
+              <th className="border-b border-white/15 py-2.5 pr-4 font-semibold">Manual</th>
+              <th className="rounded-t-lg border-x border-t border-b border-sky-300/20 border-t-sky-300/40 bg-sky-400/[0.08] px-3.5 py-2.5 font-semibold text-slate-100">
+                BriefReady
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
-            {ROWS.map((row) => (
-              <tr key={row.capability}>
-                <td className="py-2.5 pr-4 font-medium text-slate-100">{row.capability}</td>
-                <td className="py-2.5 pr-4">{row.generalAi}</td>
-                <td className="py-2.5 pr-4">{row.manual}</td>
-                <td className="bg-[#2563EB]/20 px-3 py-2.5 font-medium text-slate-50">{row.briefReady}</td>
-              </tr>
-            ))}
+          <tbody>
+            {ROWS.map((row, index) => {
+              const isLast = index === ROWS.length - 1;
+              const rowBorder = isLast ? "" : "border-b border-white/10";
+              return (
+                <tr key={row.capability}>
+                  <td className={`${rowBorder} py-2.5 pr-4 font-medium text-slate-100`}>
+                    {row.capability}
+                  </td>
+                  <td className={`${rowBorder} py-2.5 pr-4 text-slate-300`}>{row.generalAi}</td>
+                  <td className={`${rowBorder} py-2.5 pr-4 text-slate-300`}>{row.manual}</td>
+                  <td
+                    className={`border-x border-sky-300/15 bg-sky-400/[0.04] px-3.5 py-2.5 font-medium text-slate-200 ${
+                      isLast ? "rounded-b-lg border-b border-b-sky-300/15" : "border-b border-b-white/10"
+                    }`}
+                  >
+                    {row.briefReady}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
