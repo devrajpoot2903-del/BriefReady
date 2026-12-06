@@ -1,0 +1,65 @@
+/* Loads Tailwind CSS and provides the Royal Charcoal dark theme and motion utilities. */
+@import "tailwindcss";
+
+:root {
+  --charcoal-base: #1e1f22;
+  --charcoal-surface: #1e2023;
+  --charcoal-elevated: #26282c;
+  --charcoal-border: #47484c;
+  --charcoal-hover: #4c4e51;
+}
+
+html {
+  font-size: 18px;
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: #0c0e12;
+  background-image: linear-gradient(
+      to bottom,
+      rgba(12, 14, 18, 0.25),
+      rgba(12, 14, 18, 0.52)
+    ),
+    url("/bg-mountain.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-enter {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
