@@ -61,6 +61,7 @@ JSON files cannot contain comments, so their responsibilities are documented her
 
 - `frontend/package.json` — Defines frontend dependencies, devDependencies, and npm scripts (`dev`, `build`, `preview`, `test`).
 - `frontend/tsconfig.json` — Configures strict TypeScript compiler options for the Vite React application.
+- `frontend/vercel.json` — Configures Vercel's Vite framework preset, build command (`npm run build`), and `dist` output directory.
 
 ## Project rules
 
