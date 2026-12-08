@@ -4,12 +4,7 @@
 
 BriefReady helps freelancers and small development teams review unclear client requests. It separates confirmed requirements, unclear statements, and missing information, and it links every confirmed or unclear item to the original text.
 
-## Current status: Milestone 3 (interface connected)
-
-- Request input with length limit and privacy notice
-- Verified Confirmed, Unclear, and Missing results
-- Editable draft brief, checklist, and clarification questions with copy actions
-- Backend health check and safe error messages
+## Current status: Round 2 submission — full MVP live (analysis, verified quotes, editable brief, checklist, questions, Readiness Score, templates, export)
 
 ## Prerequisites
 
