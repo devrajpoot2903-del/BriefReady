@@ -76,3 +76,8 @@ JSON files cannot contain comments, so their responsibilities are documented her
 `GEMINI_MODEL` selects the Gemini model. The code default is `gemini-2.5-flash`.
 You can set any model your Google account can access, such as `gemini-3.5-flash-lite`.
 A model is verified only after `POST /api/v1/analyze` returns a correct result with it.
+
+## Live deployment
+
+- **Live Web App (Vercel):** https://brief-ready-silk.vercel.app
+- **Backend API Health (Render):** https://briefready-v31t.onrender.com/health
