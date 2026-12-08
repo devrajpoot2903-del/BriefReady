@@ -4,7 +4,15 @@
 
 BriefReady helps freelancers and small development teams review unclear client requests. It separates confirmed requirements, unclear statements, and missing information, and it links every confirmed or unclear item to the original text.
 
-## Current status: Round 2 submission — full MVP live (analysis, verified quotes, editable brief, checklist, questions, Readiness Score, templates, export)
+## Current status: Round 2 submission — full MVP live
+
+- Live app: https://brief-ready-silk.vercel.app
+- Backend API: https://briefready-v31t.onrender.com/health
+- Analysis with Confirmed / Unclear / Missing classification and verbatim evidence highlighting
+- Editable draft brief, deliverables checklist, and client questions with copy actions
+- Readiness Score, project-type templates, and PDF/DOCX export
+- Backend health check and safe error messages
+- Deployed: frontend on Vercel, backend on Render (Gemini-powered)
 
 ## Prerequisites
 
