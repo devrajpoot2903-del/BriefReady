@@ -15,10 +15,10 @@ export type ReadinessSummary = {
   tone: "red" | "yellow" | "green";
 };
 
-/** Information-completeness indicator: 100 - (Missing * 10) - (Unclear * 5), clamped to 5-98. */
+/** Information-completeness indicator: 100 - (Missing * 10) - (Unclear * 5), clamped to 0-98. */
 export function calculateReadinessScore(result: AnalysisResult): ReadinessSummary {
   const raw = 100 - result.missing.length * 10 - result.unclear.length * 5;
-  const score = Math.max(5, Math.min(98, raw));
+  const score = Math.max(0, Math.min(98, raw));
   if (score < 50) {
     return { score, label: "Not Ready", tone: "red" };
   }

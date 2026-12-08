@@ -7,7 +7,7 @@ type Props = {
 
 export function ReadinessScore({ confirmedCount, unclearCount, missingCount }: Props) {
   const raw = 100 - missingCount * 10 - unclearCount * 5;
-  const score = Math.max(5, Math.min(98, raw));
+  const score = Math.max(0, Math.min(98, raw));
 
   const status =
     score <= 40
@@ -64,7 +64,7 @@ export function ReadinessScore({ confirmedCount, unclearCount, missingCount }: P
           {confirmedCount} Confirmed | {unclearCount} Unclear (-5 each) | {missingCount} Missing (-10 each)
         </p>
         <p className="text-xs text-slate-300">
-          Information-completeness indicator (100 - Missing×10 - Unclear×5, clamped 5–98), not a guarantee to start development.
+          Information-completeness indicator (100 - Missing×10 - Unclear×5, clamped 0–98), not a guarantee to start development.
         </p>
       </div>
     </section>
